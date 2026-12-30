@@ -354,7 +354,7 @@ function updateTitleBest() {
 
 function openCustomize(from) {
   S.custFrom = from || 'title';
-  S.custAngle = 0.55;
+  S.custAngle = 3.4; // 정면 3/4 뷰에서 시작해 천천히 회전
   setMode('customize');
   renderCustomizer();
 }
