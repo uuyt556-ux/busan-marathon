@@ -167,11 +167,12 @@ export class RunnerRig {
     }
     {
       const dome = new THREE.Mesh(G.beanieDome, m.hat);
-      dome.position.y = 0.088;
+      dome.position.y = 0.105;
       const cuff = new THREE.Mesh(G.beanieCuff, m.hat);
-      cuff.position.y = 0.128;
+      cuff.position.y = 0.142;
+      cuff.scale.y = 0.72;
       const pom = new THREE.Mesh(G.pom, m.sole);
-      pom.position.y = 0.25;
+      pom.position.y = 0.262;
       mk('beanie', [dome, cuff, pom]);
     }
     {
