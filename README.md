@@ -110,6 +110,15 @@ python3 scripts/test_busan_marathon.py live
 - 풀코스 자동 완주(자동 파일럿, 텔레포트 없음) → 4개 구간 방문 · 완주 시간 · 메달 · 베스트 기록 저장
 - 테스트 훅: `window.__BM.api` (startRace, freeze/teleport, setTodOverride, setWxOverride, setAutoPilot, setTimeScale, getSnapshot 등)
 
+## 검증 결과 (2026-12-30)
+
+- 로컬(모바일 390×844 · 데스크톱 1280×800): **71/71 PASS** — `deliverables/busan-marathon/qa/report-local.json`
+- 라이브(https://woncheollab.com/busan-marathon/): **71/71 PASS** — `deliverables/busan-marathon/qa/report-live.json`
+- 실황 날씨(Open-Meteo, 부산 광안리): 라이브 테스트 시 실황 조회 성공(맑음, 약 4~5°C)
+- 자동 파일럿 풀코스 완주(텔레포트 없음): 4개 구간 [1,2,3,4] 순방문 · 완주 약 52~56초 · 금메달 · 베스트 기록 저장 확인
+- 렌더링: 드로우콜 약 90~210 · 삼각형 약 2.5~5.3만 (모바일 swiftshader 소프트웨어 렌더링에서도 동작)
+- 핵심 스크린샷 6장: `deliverables/busan-marathon/01-start-screen.png` ~ `06-finish-record-card.png` (보너스: `qa/` 폴더)
+
 ## 메모
 
 - 삼성 인터넷 다크 모드 강제 반전 방어: `<meta name="color-scheme" content="light only">` + CSS `color-scheme: light only` + 밝은 기본 테마
