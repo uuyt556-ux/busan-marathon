@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="description" content="모두의 마라톤 부산 — 광안리 해수욕장에서 출발해 해운대·마린시티, 벡스코, 광안대교를 달려 피니시하는 부산 랜드마크 3D 캐주얼 마라톤 웹게임. 캐릭터 꾸미기, 낮·노을·밤과 맑음·비·눈 날씨 설정, 급수대·에너지젤·스퍼트. 원철프로그램연구소.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="모두의 마라톤 부산 — Everyone's Marathon Busan">
+<meta property="og:description" content="광안리 → 해운대·벡스코 → 광안대교 → 피니시! 부산 랜드마크 3D 마라톤 & 캐릭터 꾸미기">
+<meta property="og:type" content="website">
+<title>모두의 마라톤 부산 — 광안리·해운대·벡스코·광안대교 3D 마라톤</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css?v=1.0.0">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app" data-mode="boot">
+  <canvas id="gl" aria-label="모두의 마라톤 부산 3D 화면"></canvas>
+
+  <!-- ===== 레이스 HUD ===== -->
+  <header id="hud" class="hud" aria-hidden="true">
+    <div class="hud-top">
+      <div class="hud-stat">
+        <span class="lbl">기록</span>
+        <b id="hud-time">00:00.0</b>
+        <i id="hud-dist">0.00 km</i>
+      </div>
+      <div class="hud-env" id="hud-env" title="현재 시간대와 날씨">
+        <span class="env-chip"><b id="hud-tod-ico">☀️</b><span id="hud-tod">낮</span></span>
+        <span class="env-dot">·</span>
+        <span class="env-chip"><b id="hud-wx-ico">🌤️</b><span id="hud-wx">맑음</span><em id="hud-live" hidden>실황</em></span>
+      </div>
+      <div class="hud-btns">
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지">⏸</button>
+      </div>
+    </div>
+
+    <div class="progress" id="progress">
+      <div class="progress-bar">
+        <i class="pseg" data-sec="1"></i>
+        <i class="pseg" data-sec="2"></i>
+        <i class="pseg" data-sec="3"></i>
+        <i class="pseg" data-sec="4"></i>
+        <b id="progress-dot"></b>
+      </div>
+      <div class="progress-labels">
+        <span>🏖️ 광안리</span><span>🌴 해운대</span><span>🏛️ 벡스코</span><span>🌉 광안대교</span>
+      </div>
+    </div>
+
+    <div class="sec-row">
+      <span class="sec-chip" id="hud-section">1구간 · 광안리 해수욕장</span>
+    </div>
+
+    <canvas id="minimap" width="168" height="168" aria-label="코스 미니맵"></canvas>
+
+    <div id="run-banner" class="run-banner" aria-live="polite"></div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <div class="bottom-hud">
+      <div class="counters">
+        <span class="ctr cup" id="ctr-cup">💧 0</span>
+        <span class="ctr gel" id="ctr-gel">🍊 0</span>
+        <span class="ctr hit" id="ctr-hit">💥 0</span>
+      </div>
+      <div class="stamina" id="stamina-box">
+        <span class="st-label">⚡ 스태미나</span>
+        <div class="st-bar"><i id="stamina-fill"></i></div>
+      </div>
+    </div>
+
+    <div class="ctl-left">
+      <button id="btn-left" class="ctl-btn arrow" type="button" aria-label="왼쪽 레인">◀</button>
+      <button id="btn-right" class="ctl-btn arrow" type="button" aria-label="오른쪽 레인">▶</button>
+    </div>
+    <div class="ctl-right">
+      <button id="btn-jump" class="ctl-btn jump" type="button" aria-label="점프">JUMP</button>
+      <button id="btn-sprint" class="ctl-btn sprint" type="button" aria-label="스퍼트">⚡<small>SPRINT</small></button>
+    </div>
+
+    <div id="countdown" class="countdown" aria-live="assertive"></div>
+    <div id="desktop-hint" class="desktop-hint">← → 또는 A/D 레인 이동 · ↑/W 점프 · Space 스퍼트 · P 일시정지 · M 소리</div>
+    <div id="flash" class="flash" aria-hidden="true"></div>
+  </header>
+
+  <!-- ===== 시작 화면 ===== -->
+  <section id="screen-title" class="screen title" aria-label="시작 화면">
+    <div class="title-shade" aria-hidden="true"></div>
+    <div class="title-top">
+      <p class="title-kicker"><span>🏃</span> 부산 랜드마크 3D 마라톤</p>
+      <h1 class="logo" aria-label="모두의 마라톤 부산">
+        <span class="logo-line1">모두의 <em>마라톤</em></span>
+        <span class="logo-line2"><b>부산</b></span>
+      </h1>
+      <p class="logo-en">EVERYONE'S MARATHON BUSAN</p>
+    </div>
+    <div class="title-route" aria-label="코스 안내">
+      <span>🏖️ 광안리</span><i>›</i><span>🌴 해운대·벡스코</span><i>›</i><span>🌉 광안대교</span><i>›</i><span>🏁 피니시</span>
+    </div>
+    <div class="title-bottom">
+      <div class="title-set">
+        <div class="set-row"><span class="set-lbl">시간대</span><div class="chips" id="title-tod" role="group" aria-label="시간대 선택"></div></div>
+        <div class="set-row"><span class="set-lbl">날씨</span><div class="chips" id="title-wx" role="group" aria-label="날씨 선택"></div></div>
+      </div>
+      <button id="btn-start" class="btn-primary big" type="button"><span class="play-tri">▶</span> 달리기 시작</button>
+      <div class="title-row2">
+        <button id="btn-customize" class="btn-ghost" type="button">👕 캐릭터 꾸미기</button>
+        <button id="btn-title-sound" class="btn-ghost icon" type="button" aria-label="소리 켜기/끄기">🔊</button>
+      </div>
+      <p class="title-best" id="title-best">🏅 첫 완주에 도전해 보세요!</p>
+      <p class="title-foot"><b>원철프로그램연구소</b><i>·</i>v1.0.0</p>
+    </div>
+  </section>
+
+  <!-- ===== 캐릭터 꾸미기 ===== -->
+  <section id="screen-customize" class="screen customize" hidden aria-label="캐릭터 꾸미기">
+    <header class="cust-head">
+      <button id="btn-cust-back" class="btn-ghost" type="button">← 뒤로</button>
+      <div class="cust-title"><b>캐릭터 꾸미기</b><span>드래그해서 빙글빙글 돌려보세요</span></div>
+      <button id="btn-cust-done" class="btn-primary small" type="button">완료 ✓</button>
+    </header>
+    <aside class="cust-panel" id="cust-panel"></aside>
+    <div class="cust-preview-tag" id="cust-preview-tag">실시간 3D 미리보기</div>
+  </section>
+
+  <!-- ===== 일시정지 ===== -->
+  <div id="screen-pause" class="overlay" hidden>
+    <div class="panel pause-panel">
+      <h2>일시정지</h2>
+      <p class="pause-time" id="pause-time">00:00.0</p>
+      <div class="pause-set">
+        <div class="set-row"><span class="set-lbl">시간대</span><div class="chips" id="pause-tod" role="group" aria-label="시간대 변경"></div></div>
+        <div class="set-row"><span class="set-lbl">날씨</span><div class="chips" id="pause-wx" role="group" aria-label="날씨 변경"></div></div>
+      </div>
+      <div class="pause-btns">
+        <button id="btn-resume" class="btn-primary" type="button">▶ 계속 달리기</button>
+        <div class="pause-row">
+          <button id="btn-restart" class="btn-ghost" type="button">↻ 다시 시작</button>
+          <button id="btn-quit" class="btn-ghost" type="button">🏠 그만두기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 완주 기록 카드 ===== -->
+  <section id="screen-finish" class="screen finish" hidden aria-label="완주 기록 카드">
+    <div class="cert" id="cert-card">
+      <div class="cert-top">
+        <span class="cert-kicker">FINISH RECORD · 완주 기록 인증</span>
+        <h2>모두의 마라톤 부산</h2>
+      </div>
+      <div class="cert-medal">
+        <span class="cert-medal-ico" id="cert-medal-ico">🥇</span>
+        <div class="cert-medal-txt"><b id="cert-medal-name">금메달</b><i id="cert-medal-msg">광안대교를 접수한 완벽한 레이스!</i></div>
+      </div>
+      <div class="cert-time" id="cert-time">01:08.4</div>
+      <div class="cert-grid">
+        <div class="cert-cell"><span>등번호</span><b id="cert-number">#1004</b></div>
+        <div class="cert-cell"><span>시간대 · 날씨</span><b id="cert-env">☀️ 낮 · 🌤️ 맑음</b></div>
+        <div class="cert-cell wide"><span>완주 코스</span><b>광안리 → 해운대 → 벡스코 → 광안대교</b></div>
+        <div class="cert-cell wide"><span>레이스</span><b id="cert-stats">💧 0 · 🍊 0 · 💥 0</b></div>
+      </div>
+      <div class="cert-best" id="cert-best">🏆 내 최고 기록 —</div>
+      <div class="cert-foot"><span id="cert-date">2026-12-30</span><b>원철프로그램연구소</b></div>
+    </div>
+    <div class="finish-btns">
+      <button id="btn-again" class="btn-primary" type="button">↻ 다시 달리기</button>
+      <div class="finish-row">
+        <button id="btn-finish-custom" class="btn-ghost" type="button">👕 꾸미기</button>
+        <button id="btn-finish-save" class="btn-ghost" type="button">⬇ 기록 카드 저장</button>
+        <button id="btn-finish-home" class="btn-ghost" type="button">🏠 홈</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 부팅 로딩 ===== -->
+  <div id="boot" class="boot"><div class="boot-ico">🏃‍♂️</div><p id="boot-text">부산 마라톤 코스 준비 중…</p></div>
+</div>
+<script type="module" src="./src/game.js?v=1.0.0"></script>
+</body>
+</html>

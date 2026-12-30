@@ -1,0 +1,10 @@
+{
+  "name": "busan-marathon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "모두의 마라톤 부산 — Everyone's Marathon Busan (원철프로그램연구소)",
+  "scripts": {
+    "serve": "python3 -m http.server 8080"
+  }
+}

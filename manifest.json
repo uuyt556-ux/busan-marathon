@@ -1,0 +1,14 @@
+{
+  "name": "모두의 마라톤 부산 — Everyone's Marathon Busan",
+  "short_name": "모두의 마라톤 부산",
+  "description": "광안리 → 해운대·벽스코 → 광안대교 → 피니시! 부산 랜드마크 3D 마라톤 & 캐릭터 꾸미기 (원철프로그램연구소)",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#bfe6ff",
+  "theme_color": "#bfe6ff",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
